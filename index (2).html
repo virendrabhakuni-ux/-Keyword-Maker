@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real Estate Keyword Maker Pro</title>
+<style>
+:root{--bg:#10151f;--p:#182030;--b:#2b3750;--t:#e8edf7;--m:#8d99b5;--a:#3b82f6;--ok:#16a34a}
+body.light{--bg:#f2f4f8;--p:#fff;--b:#d4dae6;--t:#172033;--m:#5a657a;--a:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 "Segoe UI",system-ui,Roboto,sans-serif}
+header{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--b);background:var(--p);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+h1{font-size:16px;margin:0;flex:1;min-width:220px}
+.wrap{display:grid;grid-template-columns:minmax(310px,430px) 1fr;gap:14px;padding:14px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+details{background:var(--p);border:1px solid var(--b);border-radius:8px;margin-bottom:10px}
+summary{padding:9px 12px;cursor:pointer;font-weight:600}
+.in{padding:0 12px 12px}
+textarea,input[type=text],input[type=number],select{width:100%;background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:6px;padding:7px;font:inherit}
+textarea{resize:vertical;min-height:64px}
+label.c{display:inline-flex;gap:5px;align-items:center;margin:3px 12px 3px 0}
+label.f{display:block;margin:8px 0 3px;color:var(--m);font-size:12px}
+button{background:var(--a);color:#fff;border:0;border-radius:6px;padding:6px 11px;cursor:pointer;font:inherit}
+button.g{background:transparent;color:var(--t);border:1px solid var(--b)}
+button:focus-visible,summary:focus-visible,.chip:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.chip{padding:3px 10px;border:1px solid var(--b);border-radius:99px;cursor:pointer;color:var(--m);background:transparent;font-size:12px}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+small{color:var(--m)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--p);border:1px solid var(--b);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.bar select{width:auto}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.tab{background:transparent;color:var(--m);border:1px solid var(--b)}.tab.on{background:var(--a);color:#fff;border-color:var(--a)}
+.card{background:var(--p);border:1px solid var(--b);border-radius:8px;margin-bottom:10px;padding:8px}
+.ch{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ch b{flex:1}
+.mono{font:12px/1.4 ui-monospace,Consolas,monospace}
+#flat{min-height:420px}
+#toast{position:fixed;bottom:18px;right:18px;background:var(--ok);color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none}
+</style></head><body>
+<header>
+<h1>Real Estate Keyword Maker Pro <small>offline · Google Ads</small></h1>
+<small id="saved">Auto-save on</small>
+<button class="g" id="bExp">Backup</button><button class="g" id="bImp">Restore</button><input type="file" id="fImp" accept=".json" hidden>
+<button class="g" id="bTheme">Theme</button><button class="g" id="bReset">Reset all</button>
+</header>
+<div class="wrap">
+<section>
+<details open><summary>1. Developer names</summary><div class="in">
+<label class="f">One variant per line (e.g. lodha / lodha group / godrej properties)</label>
+<textarea data-k="dev" rows="4"></textarea>
+<small id="devUse"></small>
+<label class="c"><input type="checkbox" data-k="autoCore"> Auto-add short brand (strips group, properties, realty…)</label>
+<label class="c"><input type="checkbox" data-k="autoTypo"> Auto misspellings of brand</label>
+<div class="row"><div><label class="f">Misspellings per brand</label><input type="number" min="1" max="8" data-k="typoMax"></div></div>
+<label class="f">Your own misspellings (optional)</label><textarea data-k="typos" rows="2" placeholder="godej&#10;lodhaa"></textarea>
+</div></details>
+<details open><summary>2. Cities / localities</summary><div class="in">
+<div class="chips" id="cityChips"></div>
+<textarea data-k="cities" rows="3"></textarea>
+<label class="f">City format</label>
+<select data-k="cityStyle"><option value="suffix">lodha properties mumbai</option><option value="in">lodha properties in mumbai</option><option value="both">Both</option></select>
+</div></details>
+<details open><summary>3. Configurations</summary><div class="in">
+<div class="chips" id="cfgChips"></div>
+<div class="row"><input type="text" id="cfgNew" placeholder="Custom e.g. 2.5 bhk, 5 bhk, townhouse"><button id="cfgAdd" style="flex:0">Add</button></div>
+<label class="c"><input type="checkbox" data-k="noSpace"> Also no-space form (3bhk)</label>
+<label class="c"><input type="checkbox" data-k="bare"> Include bare "developer + config"</label>
+</div></details>
+<details><summary>4. Project names (optional)</summary><div class="in">
+<label class="f">One per line: Project | City (city optional)</label>
+<textarea data-k="projects" rows="3" placeholder="bhoomi | mumbai"></textarea>
+</div></details>
+<details open><summary>5. Ad groups to build</summary><div class="in" id="agBox"></div></details>
+<details><summary>6. Term libraries (edit freely)</summary><div class="in" id="libBox">
+<small>One term per line. Use {dev}, {cfg}, {city} for custom placement, e.g. "buy {dev} flats".</small></div></details>
+<details><summary>7. Filters, naming and export</summary><div class="in">
+<label class="c"><input type="checkbox" data-k="req"> Require developer name in every keyword</label>
+<label class="c"><input type="checkbox" data-k="dedupe"> Remove duplicates across ad groups</label>
+<label class="c"><input type="checkbox" data-k="drop"> Drop over-limit keywords</label>
+<div class="row"><div><label class="f">Max words</label><input type="number" data-k="maxW"></div><div><label class="f">Max characters</label><input type="number" data-k="maxC"></div></div>
+<label class="f">Exclude any keyword containing (one per line)</label><textarea data-k="excl" rows="2"></textarea>
+<label class="f">Sort</label><select data-k="sort"><option value="none">Generated order</option><option value="az">A to Z</option><option value="len">Short to long</option></select>
+<label class="f">Campaign name ({brand})</label><input type="text" data-k="camp">
+<label class="f">Ad group name ({brand}, {ag})</label><input type="text" data-k="agpat">
+<div class="row"><div><label class="f">Final URL</label><input type="text" data-k="url"></div><div><label class="f">Max CPC</label><input type="text" data-k="cpc"></div></div>
+<label class="f">Status</label><select data-k="status"><option>Enabled</option><option>Paused</option></select>
+<label class="f">Negative keywords</label><textarea data-k="neg" rows="5"></textarea>
+<div class="row"><select data-k="negMatch"><option value="p">Negative phrase</option><option value="e">Negative exact</option><option value="b">Negative broad</option></select></div>
+<label class="c"><input type="checkbox" data-k="negCsv"> Add negatives to Editor CSV</label>
+</div></details>
+</section>
+<section>
+<div class="bar">
+<label class="c"><input type="checkbox" data-k="m.b"> Broad</label>
+<label class="c"><input type="checkbox" data-k="m.p"> Phrase</label>
+<label class="c"><input type="checkbox" data-k="m.e"> Exact</label>
+<select data-k="kase" title="Change case"><option value="lower">lowercase</option><option value="upper">UPPERCASE</option><option value="title">Title Case</option><option value="sent">Sentence case</option></select>
+<span style="flex:1"></span><button id="bCopy">Copy all</button><button class="g" id="bDl">Download</button>
+</div>
+<div class="tabs" id="tabs">
+<button class="tab" data-t="groups">By ad group</button><button class="tab" data-t="flat">Flat list</button><button class="tab" data-t="grid">Excel grid</button><button class="tab" data-t="csv">Ads Editor CSV</button><button class="tab" data-t="negs">Negatives</button><button class="tab" data-t="conv">Converter</button>
+</div>
+<small id="stat"></small>
+<div id="out" style="margin-top:8px"></div>
+<div id="convBox" hidden>
+<small>Paste any keyword list (match symbols are stripped). Uses the match types, case, sort and duplicate settings above.</small>
+<textarea data-k="conv" rows="8" class="mono" style="margin:6px 0"></textarea>
+<textarea id="convOut" readonly rows="10" class="mono"></textarea>
+</div>
+</section>
+</div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),KEY='rekw_pro_v1';
+const DEFCFG=['studio','1 rk','1 bhk','2 bhk','3 bhk','4 bhk','5 bhk','penthouse','villa','duplex','plot'];
+const PRE=['mumbai','navi mumbai','thane','pune','bangalore','hyderabad','chennai','delhi','gurgaon','noida','kolkata','ahmedabad','panvel','kharghar','dubai'];
+const J=a=>a.join('\n');
+const D={ver:2,req:1,dev:'lodha\nlodha group',autoCore:1,autoTypo:1,typoMax:3,typos:'',cities:'mumbai\nbangalore',cityStyle:'suffix',
+cfgs:Object.fromEntries(DEFCFG.map(k=>[k,['2 bhk','3 bhk','4 bhk'].includes(k)?1:0])),noSpace:1,bare:1,projects:'',
+ag:{generic:1,city:1,cfgGen:1,cfgCity:1,short:1,action:1,research:1,typo:1,project:1},
+libs:{
+core:J(['properties','property','real estate','realty','group real estate','residential','flats','apartments','homes','luxury flats','luxury apartments','new launch','new project','latest project','upcoming project','upcoming projects','upcoming properties','pre launch','pre launch project','ongoing project','under construction','ready to move','property for sale','projects for sale','residential projects','realty projects','real estate projects','realty new launch','real estate new project','realty upcoming projects','projects']),
+cfg:J(['properties','property','real estate','realty','group real estate','residential','flats','apartments','homes','luxury flats','luxury apartments','new launch','new project','latest project','upcoming project','upcoming projects','upcoming properties','pre launch','pre launch project','ongoing project','under construction','ready to move','property for sale','projects for sale','residential projects','realty projects','real estate projects','realty new launch','real estate new project','realty upcoming projects','projects','price','buy {dev} flats']),
+short:J(['builders','builder','developer','developers','housing','estate','prop','group']),
+action:J(['buy {dev} property','buy {dev} flats','buy {dev} apartments','buy {dev} home','{dev} property price','{dev} flats price','{dev} project price','{dev} price list','{dev} booking','book {dev} flat','{dev} site visit','{dev} offers','{dev} enquiry']),
+research:J(['brochure','floor plan','location','rera','possession date','payment plan','sample flat','amenities','carpet area','address']),
+typoT:J(['proprty','propertis','properti','propertys','realestate','realti','real state','apartmnts','aparments','flates','prop']),
+typoP:J(['properties','property','flats','projects','real estate']),
+proj:J(['flats in {city}','apartments in {city}','flats for sale in {city}','luxury flats in {city}','luxury apartments in {city}','premium flats in {city}','premium apartments in {city}','new launch in {city}','new launch projects in {city}','new residential projects in {city}','upcoming projects in {city}','under construction flats in {city}','residential projects in {city}','property for sale in {city}','property in {city}','new flats in {city}','buy flat in {city}','flats price in {city}','apartment price in {city}','price','price list','floor plan','brochure','location','rera','possession date','amenities','flats','apartments'])},
+neg:J(['job','jobs','career','careers','vacancy','hiring','salary','internship','walk in','share price','stock','shares','ipo','dividend','rent','rental','lease','pg','hostel','free','news','wiki','wikipedia','logo','complaint','complaints','customer care','login','cement','steel','tiles','paint','interior','furniture','architect']),negMatch:'p',negCsv:1,
+m:{b:1,p:1,e:1},kase:'lower',sort:'none',dedupe:1,maxW:10,maxC:80,drop:1,excl:'',camp:'{brand} | Search',agpat:'{brand} | {ag}',url:'',cpc:'',status:'Enabled',tab:'groups',theme:'dark',conv:''};
+const LIBN={core:'Core property terms',cfg:'Configuration terms',short:'Short generic terms',action:'Action / conversion intent',research:'Research intent',typoT:'Misspelled terms',typoP:'Terms paired with misspelled brand',proj:'Project name terms'};
+const AGN={generic:'Developer + Generic',city:'Developer + City',cfgGen:'Developer + Config + Generic',cfgCity:'Developer + Config + City',short:'Short generic',action:'Action intent',research:'Research intent',typo:'Misspellings',project:'Project names'};
+const AGS=[['generic','Developer+Generic','core',0,'none',1],['city','Developer+City','core',0,'each',1],['cfgGen','Developer+{cfg}+Generic','cfg',1,'none',1],['cfgCity','Developer+{cfg}+City','cfg',1,'each',1],['short','Developer+SmallGeneric','short',0,'none',0],['action','Developer+Action Intent','action',0,'also',0],['research','Developer+Research Intent','research',0,'none',0]];
+const mg=(a,b)=>{for(const k in b)a[k]=b[k]&&typeof b[k]=='object'&&a[k]&&typeof a[k]=='object'?mg({...a[k]},b[k]):b[k];return a};
+let S=structuredClone(D);
+try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if((o.ver||1)<2){delete o.libs;o.ver=2}S=mg(structuredClone(D),o)}}catch(e){}
+const get=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o),set=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
+const lines=t=>(t||'').split(/\n|,/).map(x=>x.trim().toLowerCase().replace(/\s+/g,' ')).filter(Boolean);
+const uniq=a=>[...new Set(a)],cap=s=>s.replace(/\b[a-z]/g,m=>m.toUpperCase());
+function genTypos(w,n){if(w.length<4||/\s/.test(w))return[];const o=[w+w.slice(-1)],sw={a:'e',e:'a',o:'a',i:'e',u:'o'};
+for(let i=w.length-2;i>=1;i--)o.push(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2));
+for(let i=1;i<w.length;i++)if('aeiou'.includes(w[i]))o.push(w.slice(0,i)+w.slice(i+1));
+for(let i=1;i<w.length;i++)if(sw[w[i]])o.push(w.slice(0,i)+sw[w[i]]+w.slice(i+1));
+return uniq(o).filter(x=>x!==w).slice(0,n)}
+const STRIP=/\s+(group|properties|property|realty|real estate|developers?|builders?|constructions?|infra|infrastructure|estates?|homes|housing|projects|ltd|limited|pvt|corporation|enterprises)$/;
+const clean=s=>{const w=s.toLowerCase().replace(/[!@%^()={};~`<>?\\|,*"\[\]+]/g,'').replace(/\s+/g,' ').trim().split(' ');return w.filter((x,i)=>x!==w[i-1]).join(' ')};
+const GW=new Set('group properties property realty real estate estates developer developers builder builders construction constructions infra infrastructure homes home housing projects project ltd limited pvt corporation enterprises flats apartments residential buy new launch pre upcoming site visit price bhk in for sale'.split(' '));
+function gen(){
+const L=k=>lines(S.libs[k]);let devs=lines(S.dev).filter(d=>!d.split(' ').every(w=>GW.has(w))),cores=devs.map(d=>{let c=d;while(STRIP.test(c))c=c.replace(STRIP,'');return c});
+if(S.autoCore)devs=uniq([...devs,...cores]);cores=uniq(cores);
+let typos=lines(S.typos);if(S.autoTypo)cores.forEach(c=>typos.push(...genTypos(c,+S.typoMax||3)));typos=uniq(typos).filter(t=>!devs.includes(t));
+const rq=[...cores,...typos];const cities=lines(S.cities),brand=cap(cores[0]||'developer');
+const cfgs=Object.keys(S.cfgs).filter(k=>S.cfgs[k]).map(l=>({alts:S.noSpace&&/\s/.test(l)?[l,l.replace(/\s+/g,'')]:[l],tag:l.replace(/\s+/g,'').toUpperCase()}));
+const cf=(s,c)=>S.cityStyle=='in'?[s+' in '+c]:S.cityStyle=='both'?[s+' '+c,s+' in '+c]:[s+' '+c];
+function build(ds,terms,cl,cm,bare){const out=[],T=bare?['',...terms]:terms;
+for(const d of ds)for(const c of cl)for(const t of T){const hd=t.includes('{dev}'),hc=t.includes('{cfg}');let s;
+if(hd){s=t;if(c&&!hc)s=s.replace('{dev}','{dev} {cfg}')}else s='{dev}'+(c&&!hc?' {cfg}':'')+(t?' '+t:'');
+s=s.replace(/\{dev\}/g,d).replace(/\{cfg\}/g,c);
+if(s.includes('{city}')){cities.forEach(ci=>out.push(s.replace(/\{city\}/g,ci)));continue}
+if(cm!='each')out.push(s);if(cm!='none')cities.forEach(ci=>out.push(...cf(s,ci)))}
+return out}
+const raw=[],add=(n,k)=>raw.push({n,k});
+AGS.forEach(([id,n,lib,isC,cm,bare])=>{if(!S.ag[id])return;
+if(isC)cfgs.forEach(c=>add(n.replace('{cfg}',c.tag),build(devs,L(lib),c.alts,cm,bare&&S.bare)));
+else add(n,build(devs,L(lib),[''],cm,bare))});
+if(S.ag.typo)add('Misspellings',[...build(typos,L('typoP'),[''],'also',1),...build(devs,L('typoT'),[''],'also',0)]);
+if(S.ag.project){const k=[];S.projects.split('\n').map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(l=>{const[p,c]=l.split('|').map(x=>x.trim());
+devs.forEach(d=>L('proj').forEach(t=>{const b=d+' '+p;if(t.includes('{city}'))(c?[c]:cities).forEach(ci=>k.push(b+' '+t.replace('{city}',ci)));else k.push(b+' '+t)}))});add('Project names',k)}
+const seen=new Set(),ex=lines(S.excl);let dup=0,bad=0;
+const groups=raw.map(g=>{const set=new Set(),keys=[];
+for(let k of g.k){k=clean(k);if(!k)continue;
+if((S.req&&!rq.some(d=>(' '+k+' ').includes(' '+d+' ')))||ex.some(x=>(' '+k+' ').includes(' '+x+' '))||(S.drop&&(k.split(' ').length>S.maxW||k.length>S.maxC))){bad++;continue}
+if(set.has(k)||(S.dedupe&&seen.has(k))){dup++;continue}set.add(k);seen.add(k);keys.push(k)}
+if(S.sort=='az')keys.sort();if(S.sort=='len')keys.sort((a,b)=>a.length-b.length);
+return{name:S.agpat.replace('{brand}',brand).replace('{ag}',g.n),keys}}).filter(g=>g.keys.length);
+return{groups,brand,dup,bad,devs,typos}}
+const cs=k=>{const m=S.kase;return m=='upper'?k.toUpperCase():m=='title'?k.split(' ').map(w=>/^(bhk|rk|rera|emi)$/.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' '):m=='sent'?k.charAt(0).toUpperCase()+k.slice(1):k};
+const FM={b:k=>k,p:k=>`"${k}"`,e:k=>`[${k}]`},CT={b:'Broad',p:'Phrase',e:'Exact'},MT=['b','p','e'];
+const ml=(keys,mm=S.m)=>{const o=[];MT.forEach(m=>{if(mm[m])keys.forEach(k=>o.push(FM[m](cs(k))))});return o};
+const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+function txt(t,R){
+if(t=='groups'||t=='flat')return R.groups.flatMap(g=>ml(g.keys)).join('\n');
+if(t=='grid'){const n=Math.max(0,...R.groups.map(g=>g.keys.length));return[R.groups.map(g=>g.name).join('\t'),...Array.from({length:n},(_,i)=>R.groups.map(g=>g.keys[i]?cs(g.keys[i]):'').join('\t'))].join('\n')}
+if(t=='csv'){const camp=S.camp.replace('{brand}',R.brand),r=[['Campaign','Ad Group','Keyword','Criterion Type','Max CPC','Final URL','Status']];
+R.groups.forEach(g=>g.keys.forEach(k=>MT.forEach(m=>{if(S.m[m])r.push([camp,g.name,cs(k),CT[m],S.cpc,S.url,S.status])})));
+if(S.negCsv)lines(S.neg).forEach(k=>r.push([camp,'',k,'Negative '+CT[S.negMatch],'','','Enabled']));
+return r.map(x=>x.map(q).join(',')).join('\n')}
+if(t=='negs')return lines(S.neg).map(FM[S.negMatch]).join('\n');
+if(t=='conv'){let k=uniq((S.conv||'').split('\n').map(x=>clean(x.replace(/^[\["]+|[\]"]+$/g,''))).filter(Boolean));
+if(S.sort=='az')k.sort();if(S.sort=='len')k.sort((a,b)=>a.length-b.length);return ml(k).join('\n')}
+return''}
+let R;
+function render(){R=gen();const t=S.tab,n=R.groups.reduce((a,g)=>a+g.keys.length,0),mc=MT.filter(m=>S.m[m]).length;
+$('#stat').textContent=`${R.groups.length} ad groups · ${n} unique keywords · ${n*mc} rows with match types · ${R.dup} duplicates removed · ${R.bad} filtered/over-limit · ${R.devs.length} developer variants · ${R.typos.length} misspellings`;
+$('#devUse').textContent='In use: '+R.devs.join('  |  ');
+document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+const o=$('#out');o.innerHTML='';$('#convBox').hidden=t!='conv';o.hidden=t=='conv';
+if(t=='conv'){$('#convOut').value=txt('conv',R);return}
+if(t=='groups'){R.groups.forEach(g=>{const c=document.createElement('div');c.className='card';const l=ml(g.keys);
+c.innerHTML='<div class="ch"><b></b><small></small><button class="g">Copy</button></div><textarea readonly rows="7" class="mono"></textarea>';
+c.querySelector('b').textContent=g.name;c.querySelector('small').textContent=g.keys.length+' keywords';c.querySelector('textarea').value=l.join('\n');
+c.querySelector('button').onclick=()=>copy(l.join('\n'));o.appendChild(c)});
+if(!R.groups.length)o.textContent='Nothing to build yet. Add a developer name and tick at least one ad group.';return}
+const a=document.createElement('textarea');a.id='flat';a.readOnly=true;a.className='mono';a.value=txt(t,R);o.appendChild(a)}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copied')}
+function toast(m){const e=$('#toast');e.textContent=m;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1300)}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+let st;function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('#saved').textContent='Saved '+new Date().toLocaleTimeString()}catch(e){$('#saved').textContent='Browser storage blocked: use Backup'}},250)}
+function chips(){const cl=lines(S.cities);const c=$('#cityChips');c.innerHTML='';
+PRE.forEach(p=>{const b=document.createElement('button');b.className='chip'+(cl.includes(p)?' on':'');b.textContent=p;b.onclick=()=>{const a=lines(S.cities),i=a.indexOf(p);i<0?a.push(p):a.splice(i,1);S.cities=a.join('\n');bind();upd()};c.appendChild(b)});
+const f=$('#cfgChips');f.innerHTML='';Object.keys(S.cfgs).forEach(k=>{const b=document.createElement('button');b.className='chip'+(S.cfgs[k]?' on':'');b.textContent=k+(DEFCFG.includes(k)?'':'  ×');
+b.onclick=ev=>{if(!DEFCFG.includes(k)&&ev.offsetX>b.offsetWidth-22)delete S.cfgs[k];else S.cfgs[k]=S.cfgs[k]?0:1;upd()};f.appendChild(b)})}
+function upd(){chips();render();save()}
+function bind(){document.querySelectorAll('[data-k]').forEach(e=>{const v=get(S,e.dataset.k);e.type=='checkbox'?e.checked=!!v:e.value=v??''});document.body.classList.toggle('light',S.theme=='light')}
+function build(){const a=$('#agBox'),l=$('#libBox');a.innerHTML='';Object.keys(AGN).forEach(k=>{a.insertAdjacentHTML('beforeend',`<label class="c"><input type="checkbox" data-k="ag.${k}"> ${AGN[k]}</label><br>`)});
+Object.keys(LIBN).forEach(k=>l.insertAdjacentHTML('beforeend',`<label class="f">${LIBN[k]}</label><textarea data-k="libs.${k}" rows="4" class="mono"></textarea>`))}
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;set(S,k,t.type=='checkbox'?+t.checked:t.type=='number'?+t.value:t.value);upd()});
+$('#tabs').onclick=e=>{if(e.target.dataset.t){S.tab=e.target.dataset.t;upd()}};
+$('#cfgAdd').onclick=()=>{const v=$('#cfgNew').value.trim().toLowerCase();if(v){S.cfgs[v]=1;$('#cfgNew').value='';upd()}};
+$('#cfgNew').onkeydown=e=>{if(e.key=='Enter')$('#cfgAdd').click()};
+const curTxt=()=>txt(S.tab=='groups'?'flat':S.tab,R);
+$('#bCopy').onclick=()=>copy(curTxt());
+$('#bDl').onclick=()=>{const t=S.tab,n='keywords_'+R.brand.toLowerCase().replace(/\s+/g,'_');t=='csv'?dl(n+'_ads_editor.csv',curTxt(),'text/csv'):t=='grid'?dl(n+'_grid.tsv',curTxt(),'text/tab-separated-values'):dl(n+'.txt',curTxt(),'text/plain')};
+$('#bTheme').onclick=()=>{S.theme=S.theme=='light'?'dark':'light';bind();save()};
+$('#bReset').onclick=()=>{if(confirm('Reset everything (inputs, libraries, settings) to defaults? This cannot be undone.')){try{localStorage.removeItem(KEY)}catch(e){}S=structuredClone(D);bind();upd();toast('Reset done')}};
+$('#bExp').onclick=()=>dl('keyword-maker-backup.json',JSON.stringify(S,null,1),'application/json');
+$('#bImp').onclick=()=>$('#fImp').click();
+$('#fImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=mg(structuredClone(D),JSON.parse(r.result));bind();upd();toast('Restored')}catch(x){alert('Invalid backup file')}};r.readAsText(f);e.target.value=''};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()=='c'){e.preventDefault();copy(curTxt())}});
+window.addEventListener('beforeunload',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+build();bind();upd();
+</script></body></html>
