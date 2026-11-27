@@ -2,9 +2,10 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Real Estate Keyword Maker Pro</title>
 <style>
-:root{--bg:#10151f;--p:#182030;--b:#2b3750;--t:#e8edf7;--m:#8d99b5;--a:#3b82f6;--ok:#16a34a}
-body.light{--bg:#f2f4f8;--p:#fff;--b:#d4dae6;--t:#172033;--m:#5a657a;--a:#1d4ed8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 "Segoe UI",system-ui,Roboto,sans-serif}
+:root{--bg:#10151f;--p:#182030;--b:#2b3750;--t:#e8edf7;--m:#8d99b5;--a:#3b82f6;--ok:#16a34a;--warn:#f59e0b}
+body.light{--bg:#f2f4f8;--p:#fff;--b:#d4dae6;--t:#172033;--m:#5a657a;--a:#1d4ed8;--warn:#b45309}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 "Segoe UI",system-ui,Roboto,sans-serif}
 header{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--b);background:var(--p);position:sticky;top:0;z-index:5;flex-wrap:wrap}
 h1{font-size:16px;margin:0;flex:1;min-width:220px}
 .wrap{display:grid;grid-template-columns:minmax(310px,430px) 1fr;gap:14px;padding:14px;align-items:start}
@@ -16,6 +17,8 @@ textarea,input[type=text],input[type=number],select{width:100%;background:var(--
 textarea{resize:vertical;min-height:64px}
 label.c{display:inline-flex;gap:5px;align-items:center;margin:3px 12px 3px 0}
 label.f{display:block;margin:8px 0 3px;color:var(--m);font-size:12px}
+label.tp{display:inline-flex;gap:7px;align-items:center;padding:8px 14px;margin:4px 6px 4px 0;border:1px solid var(--b);border-radius:8px;cursor:pointer;font-weight:600}
+label.tp:has(input:checked){border-color:var(--a);background:color-mix(in srgb,var(--a) 18%,transparent)}
 button{background:var(--a);color:#fff;border:0;border-radius:6px;padding:6px 11px;cursor:pointer;font:inherit}
 button.g{background:transparent;color:var(--t);border:1px solid var(--b)}
 button:focus-visible,summary:focus-visible,.chip:focus-visible{outline:2px solid var(--a);outline-offset:2px}
@@ -24,6 +27,8 @@ button:focus-visible,summary:focus-visible,.chip:focus-visible{outline:2px solid
 .chip.on{background:var(--a);border-color:var(--a);color:#fff}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
 small{color:var(--m)}
+.sep{border:0;border-top:1px solid var(--b);margin:10px 0 6px}
+.warn{color:var(--warn)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--p);border:1px solid var(--b);border-radius:8px;padding:8px 10px;margin-bottom:8px}
 .bar select{width:auto}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
@@ -32,6 +37,7 @@ small{color:var(--m)}
 .ch{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ch b{flex:1}
 .mono{font:12px/1.4 ui-monospace,Consolas,monospace}
 #flat{min-height:420px}
+#rtmiNote{display:block;margin:2px 0 4px}
 #toast{position:fixed;bottom:18px;right:18px;background:var(--ok);color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none}
 </style></head><body>
 <header>
@@ -41,8 +47,16 @@ small{color:var(--m)}
 <button class="g" id="bTheme">Theme</button><button class="g" id="bReset">Reset all</button>
 </header>
 <div class="wrap">
-<section>
-<details open><summary>1. Developer names</summary><div class="in">
+<section id="left">
+<details open><summary><span class="n"></span>Property type</summary><div class="in">
+<small>Pick one or more. Only the sections and ad groups for the types you pick are shown and built.</small><br>
+<label class="tp"><input type="checkbox" data-k="types.res"> Residential</label>
+<label class="tp"><input type="checkbox" data-k="types.com"> Commercial</label>
+<label class="tp"><input type="checkbox" data-k="types.plot"> Plots</label>
+<small id="typeWarn" class="warn" hidden><br>Pick at least one property type.</small>
+</div></details>
+
+<details open><summary><span class="n"></span>Developer names</summary><div class="in">
 <label class="f">One variant per line (e.g. lodha / lodha group / godrej properties)</label>
 <textarea data-k="dev" rows="4"></textarea>
 <small id="devUse"></small>
@@ -51,34 +65,65 @@ small{color:var(--m)}
 <div class="row"><div><label class="f">Misspellings per brand</label><input type="number" min="1" max="8" data-k="typoMax"></div></div>
 <label class="f">Your own misspellings (optional)</label><textarea data-k="typos" rows="2" placeholder="godej&#10;lodhaa"></textarea>
 </div></details>
-<details open><summary>2. Cities / localities</summary><div class="in">
+
+<details open><summary><span class="n"></span>Ad groups to build</summary><div class="in">
+<label class="c"><input type="checkbox" data-k="rtmi"> <b>Include RTMI / ready to move keywords</b></label>
+<small id="rtmiNote"></small>
+<label class="c"><input type="checkbox" data-k="rtmiNeg"> When excluded, also add "ready to move" and "rtmi" as negatives</label>
+<hr class="sep">
+<div id="agBox"></div>
+</div></details>
+
+<details open><summary><span class="n"></span>Cities / localities</summary><div class="in">
 <div class="chips" id="cityChips"></div>
 <textarea data-k="cities" rows="3"></textarea>
 <label class="f">City format</label>
 <select data-k="cityStyle"><option value="suffix">lodha properties mumbai</option><option value="in">lodha properties in mumbai</option><option value="both">Both</option></select>
 </div></details>
-<details open><summary>3. Configurations</summary><div class="in">
-<div class="chips" id="cfgChips"></div>
-<div class="row"><input type="text" id="cfgNew" placeholder="Custom e.g. 2.5 bhk, 5 bhk, townhouse"><button id="cfgAdd" style="flex:0">Add</button></div>
+
+<details open data-type="res"><summary><span class="n"></span>Configurations (residential)</summary><div class="in">
+<div class="chips" id="cfgsChips"></div>
+<div class="row"><input type="text" id="cfgsNew" placeholder="Custom e.g. 2.5 bhk, townhouse"><button data-add="cfgs" style="flex:0">Add</button></div>
 <label class="c"><input type="checkbox" data-k="noSpace"> Also no-space form (3bhk)</label>
 <label class="c"><input type="checkbox" data-k="bare"> Include bare "developer + config"</label>
 </div></details>
-<details><summary>4. Project names (optional)</summary><div class="in">
+
+<details open data-type="com"><summary><span class="n"></span>Commercial units</summary><div class="in">
+<div class="chips" id="comsChips"></div>
+<div class="row"><input type="text" id="comsNew" placeholder="Custom e.g. food court, it park"><button data-add="coms" style="flex:0">Add</button></div>
+<label class="c"><input type="checkbox" data-k="comLease"> Allow rent / lease searches (removes rent, rental, lease from negatives)</label>
+</div></details>
+
+<details open data-type="plot"><summary><span class="n"></span>Plot types</summary><div class="in">
+<div class="chips" id="plotsChips"></div>
+<div class="row"><input type="text" id="plotsNew" placeholder="Custom e.g. farm plot, 1 guntha plot"><button data-add="plots" style="flex:0">Add</button></div>
+</div></details>
+
+<details open data-type="res com plot"><summary><span class="n"></span>Generic campaign (no developer name)</summary><div class="in">
+<label class="c"><input type="checkbox" data-k="gen"> <b>Build a generic campaign</b></label>
+<small style="display:block">Keywords like "2 bhk flats in thane", "office space for sale mumbai" or "na plots panvel". Uses the cities, configurations, commercial units and plot types above, the same way the developer ad groups do.</small>
+<hr class="sep">
+<div id="gagBox"></div>
+<div class="row"><div><label class="f">Campaign name</label><input type="text" data-k="gcamp"></div><div><label class="f">Ad group name ({ag})</label><input type="text" data-k="gagpat"></div></div>
+</div></details>
+
+<details><summary><span class="n"></span>Project names (optional)</summary><div class="in">
 <label class="f">One per line: Project | City (city optional)</label>
 <textarea data-k="projects" rows="3" placeholder="bhoomi | mumbai"></textarea>
 </div></details>
-<details open><summary>5. Ad groups to build</summary><div class="in" id="agBox"></div></details>
-<details><summary>6. Term libraries (edit freely)</summary><div class="in" id="libBox">
-<small>One term per line. Use {dev}, {cfg}, {city} for custom placement, e.g. "buy {dev} flats".</small></div></details>
-<details><summary>7. Filters, naming and export</summary><div class="in">
-<label class="c"><input type="checkbox" data-k="req"> Require developer name in every keyword</label>
+
+<details><summary><span class="n"></span>Term libraries (edit freely)</summary><div class="in" id="libBox">
+<small>One term per line. Use {dev}, {cfg}, {city} for custom placement, e.g. "buy {dev} flats". In commercial and plot lists, {cfg} is the unit or plot type.</small></div></details>
+
+<details><summary><span class="n"></span>Filters, naming and export</summary><div class="in">
+<label class="c"><input type="checkbox" data-k="req"> Require developer name in every brand keyword</label>
 <label class="c"><input type="checkbox" data-k="dedupe"> Remove duplicates across ad groups</label>
 <label class="c"><input type="checkbox" data-k="drop"> Drop over-limit keywords</label>
 <div class="row"><div><label class="f">Max words</label><input type="number" data-k="maxW"></div><div><label class="f">Max characters</label><input type="number" data-k="maxC"></div></div>
 <label class="f">Exclude any keyword containing (one per line)</label><textarea data-k="excl" rows="2"></textarea>
 <label class="f">Sort</label><select data-k="sort"><option value="none">Generated order</option><option value="az">A to Z</option><option value="len">Short to long</option></select>
-<label class="f">Campaign name ({brand})</label><input type="text" data-k="camp">
-<label class="f">Ad group name ({brand}, {ag})</label><input type="text" data-k="agpat">
+<label class="f">Brand campaign name ({brand})</label><input type="text" data-k="camp">
+<label class="f">Brand ad group name ({brand}, {ag})</label><input type="text" data-k="agpat">
 <div class="row"><div><label class="f">Final URL</label><input type="text" data-k="url"></div><div><label class="f">Max CPC</label><input type="text" data-k="cpc"></div></div>
 <label class="f">Status</label><select data-k="status"><option>Enabled</option><option>Paused</option></select>
 <label class="f">Negative keywords</label><textarea data-k="neg" rows="5"></textarea>
@@ -100,7 +145,7 @@ small{color:var(--m)}
 <small id="stat"></small>
 <div id="out" style="margin-top:8px"></div>
 <div id="convBox" hidden>
-<small>Paste any keyword list (match symbols are stripped). Uses the match types, case, sort and duplicate settings above.</small>
+<small>Paste any keyword list (match symbols are stripped). Uses the match types, case, sort, duplicate and RTMI settings.</small>
 <textarea data-k="conv" rows="8" class="mono" style="margin:6px 0"></textarea>
 <textarea id="convOut" readonly rows="10" class="mono"></textarea>
 </div>
@@ -109,32 +154,94 @@ small{color:var(--m)}
 <div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),KEY='rekw_pro_v1';
-const DEFCFG=['studio','1 rk','1 bhk','2 bhk','3 bhk','4 bhk','5 bhk','penthouse','villa','duplex','plot'];
+const DEFCFG=['studio','1 rk','1 bhk','2 bhk','3 bhk','4 bhk','5 bhk','penthouse','villa','duplex'];
+const DEFCOM=['commercial space','office space','shop','showroom','retail space','commercial shop','office','co-working space','warehouse'];
+const DEFPLOT=['plot','plots','na plot','residential plot','villa plot','bungalow plot','open plot','land'];
+const UNITDEF={cfgs:DEFCFG,coms:DEFCOM,plots:DEFPLOT};
 const PRE=['mumbai','navi mumbai','thane','pune','bangalore','hyderabad','chennai','delhi','gurgaon','noida','kolkata','ahmedabad','panvel','kharghar','dubai'];
 const J=a=>a.join('\n');
-const D={ver:2,req:1,dev:'lodha\nlodha group',autoCore:1,autoTypo:1,typoMax:3,typos:'',cities:'mumbai\nbangalore',cityStyle:'suffix',
-cfgs:Object.fromEntries(DEFCFG.map(k=>[k,['2 bhk','3 bhk','4 bhk'].includes(k)?1:0])),noSpace:1,bare:1,projects:'',
-ag:{generic:1,city:1,cfgGen:1,cfgCity:1,short:1,action:1,research:1,typo:1,project:1},
+const RTMI_RX=/(^|\s)(rtmi|ready[\s-]*to[\s-]*move)(\s|$)|readytomove|ready-to-move/;
+const RTMI_NEG=['ready to move','rtmi'],LEASE=['rent','rental','lease','on lease','for lease','on rent','for rent'];
+// Brand ad groups: id, checkbox label, ad group name, library, unit list, city mode, bare term, property type
+const AG=[
+['generic','Developer + Generic','Developer+Generic','core','','none',1,''],
+['city','Developer + City','Developer+City','core','','each',1,''],
+['cfgGen','Developer + Config + Generic','Developer+{u}+Generic','cfg','cfg','none','B','res'],
+['cfgCity','Developer + Config + City','Developer+{u}+City','cfg','cfg','each','B','res'],
+['comGen','Developer + Commercial unit + Generic','Developer+{u}+Generic','com','com','none',1,'com'],
+['comCity','Developer + Commercial unit + City','Developer+{u}+City','com','com','each',1,'com'],
+['plotGen','Developer + Plot + Generic','Developer+{u}+Generic','plotT','plot','none',1,'plot'],
+['plotCity','Developer + Plot + City','Developer+{u}+City','plotT','plot','each',1,'plot'],
+['short','Short generic','Developer+SmallGeneric','short','','none',0,''],
+['action','Action intent','Developer+Action Intent','action','','also',0,''],
+['research','Research intent','Developer+Research Intent','research','','none',0,''],
+['typo','Misspellings','','','','',0,''],
+['project','Project names','','','','',0,'']];
+// Generic (non-brand) ad groups: same fields + default on/off
+const GAG=[
+['gCfgCity','Config + City (2 bhk flats in thane, thane 2 bhk flat price)','{u}+City','genRes+genResCity','cfg','each','B','res',1],
+['gCfgGen','Config only, no city (2 bhk flats)','{u}+Generic','genRes','cfg','none',0,'res',0],
+['gLocProp','Location: property (property in thane, thane properties)','Property+City','genLocProp','','each',0,'res',1],
+['gLocPrice','Location: price and rate (thane property rates)','Price+City','genLocPrice','','each',0,'res',1],
+['gLocFlat','Location: flats and homes (flats for sale in thane)','Flats+City','genLocFlat','','each',0,'res',1],
+['gLocLaunch','Location: new launch (new launch kharghar)','New Launch+City','genLocLaunch','','each',0,'res',1],
+['gLocProj','Location: projects (new projects in thane)','Projects+City','genLocProj','','each',0,'res',1],
+['gLocNew','Location: new construction (thane new construction)','New Construction+City','genLocNew','','each',0,'res',1],
+['gComCity','Commercial unit + City (office space thane)','{u}+City','genCom','com','each',1,'com',1],
+['gComGen','Commercial unit only, no city','{u}+Generic','genCom','com','none',0,'com',0],
+['gComLoc','Commercial location (commercial property in thane)','Commercial Location','genComLoc','','each',0,'com',1],
+['gPlotCity','Plot + City (na plot panvel)','{u}+City','genPlot','plot','each',1,'plot',1],
+['gPlotGen','Plot only, no city','{u}+Generic','genPlot','plot','none',0,'plot',0],
+['gPlotLoc','Plot location (plots in panvel)','Plot Location','genPlotLoc','','each',0,'plot',1]];
+const D={ver:5,types:{res:1,com:0,plot:0},req:1,dev:'lodha\nlodha group',autoCore:1,autoTypo:1,typoMax:3,typos:'',cities:'mumbai\nbangalore',cityStyle:'suffix',
+cfgs:Object.fromEntries(DEFCFG.map(k=>[k,['2 bhk','3 bhk','4 bhk'].includes(k)?1:0])),
+coms:Object.fromEntries(DEFCOM.map((k,i)=>[k,i<4?1:0])),
+plots:Object.fromEntries(DEFPLOT.map((k,i)=>[k,i<4?1:0])),
+noSpace:1,bare:1,projects:'',rtmi:0,rtmiNeg:0,comLease:1,gen:1,gcamp:'Generic | Search',gagpat:'Generic | {ag}',
+ag:Object.fromEntries([...AG.map(a=>[a[0],1]),...GAG.map(a=>[a[0],a[8]])]),
 libs:{
-core:J(['properties','property','real estate','realty','group real estate','residential','flats','apartments','homes','luxury flats','luxury apartments','new launch','new project','latest project','upcoming project','upcoming projects','upcoming properties','pre launch','pre launch project','ongoing project','under construction','ready to move','property for sale','projects for sale','residential projects','realty projects','real estate projects','realty new launch','real estate new project','realty upcoming projects','projects']),
-cfg:J(['properties','property','real estate','realty','group real estate','residential','flats','apartments','homes','luxury flats','luxury apartments','new launch','new project','latest project','upcoming project','upcoming projects','upcoming properties','pre launch','pre launch project','ongoing project','under construction','ready to move','property for sale','projects for sale','residential projects','realty projects','real estate projects','realty new launch','real estate new project','realty upcoming projects','projects','price','buy {dev} flats']),
+core:J(['properties','property','real estate','realty','group real estate','new launch','new project','latest project','upcoming project','upcoming projects','upcoming properties','pre launch','pre launch project','ongoing project','under construction','property for sale','projects for sale','realty projects','real estate projects','realty new launch','real estate new project','realty upcoming projects','projects']),
+coreRes:J(['residential','flats','apartments','homes','luxury flats','luxury apartments','residential projects']),
+coreCom:J(['commercial','commercial property','commercial projects','commercial space','office space','shops','showroom','commercial new launch','pre leased property']),
+corePlot:J(['plots','plot','land','plotted development','na plots','plot for sale','plots for sale','plot project']),
+cfg:J(['properties','property','real estate','realty','group real estate','residential','flats','apartments','homes','luxury flats','luxury apartments','new launch','new project','latest project','upcoming project','upcoming projects','upcoming properties','pre launch','pre launch project','ongoing project','under construction','property for sale','projects for sale','residential projects','realty projects','real estate projects','realty new launch','real estate new project','realty upcoming projects','projects','price','buy {dev} flats']),
+com:J(['for sale','for lease','price','rate','new launch','new project','projects','under construction','pre leased','investment','price per sq ft','buy {dev} {cfg}']),
+plotT:J(['for sale','price','price list','rate','new launch','new project','projects','layout','rate per sq ft','buy {dev} {cfg}']),
+rtmi:J(['ready to move','ready to move in','ready to move flats','ready to move apartments','ready to move homes','ready to move property','ready to move projects','ready to move in flats','rtmi','rtmi flats','rtmi apartments','rtmi projects','rtmi property']),
 short:J(['builders','builder','developer','developers','housing','estate','prop','group']),
 action:J(['buy {dev} property','buy {dev} flats','buy {dev} apartments','buy {dev} home','{dev} property price','{dev} flats price','{dev} project price','{dev} price list','{dev} booking','book {dev} flat','{dev} site visit','{dev} offers','{dev} enquiry']),
 research:J(['brochure','floor plan','location','rera','possession date','payment plan','sample flat','amenities','carpet area','address']),
 typoT:J(['proprty','propertis','properti','propertys','realestate','realti','real state','apartmnts','aparments','flates','prop']),
 typoP:J(['properties','property','flats','projects','real estate']),
-proj:J(['flats in {city}','apartments in {city}','flats for sale in {city}','luxury flats in {city}','luxury apartments in {city}','premium flats in {city}','premium apartments in {city}','new launch in {city}','new launch projects in {city}','new residential projects in {city}','upcoming projects in {city}','under construction flats in {city}','residential projects in {city}','property for sale in {city}','property in {city}','new flats in {city}','buy flat in {city}','flats price in {city}','apartment price in {city}','price','price list','floor plan','brochure','location','rera','possession date','amenities','flats','apartments'])},
+proj:J(['flats in {city}','apartments in {city}','flats for sale in {city}','luxury flats in {city}','luxury apartments in {city}','premium flats in {city}','premium apartments in {city}','new launch in {city}','new launch projects in {city}','new residential projects in {city}','upcoming projects in {city}','under construction flats in {city}','residential projects in {city}','property for sale in {city}','property in {city}','new flats in {city}','buy flat in {city}','flats price in {city}','apartment price in {city}','price','price list','floor plan','brochure','location','rera','possession date','amenities','flats','apartments']),
+genRes:J(['flats','flat','apartments','apartment','flats for sale','flat for sale','new flats','luxury flats','new launch','new project','new projects','under construction','homes','property','price','buy {cfg} flat']),
+genResCity:J(['{cfg} new launch in {city}','new launch {cfg} in {city}','new launch {cfg} {city}','{city} new launch {cfg}','new launch {cfg} flats in {city}','{cfg} pre launch in {city}','{cfg} {city}','{cfg} in {city}','{cfg} at {city}','{city} {cfg}','{cfg} flat in {city}','{cfg} flats in {city}','{cfg} flat {city}','{cfg} flat at {city}','{cfg} apartment in {city}','{cfg} apartments in {city}','{cfg} flat for sale in {city}','{cfg} flats for sale in {city}','{cfg} for sale in {city}','{cfg} {city} sale','{cfg} flat sale in {city}','{cfg} flat price in {city}','{cfg} flat rate in {city}','{cfg} flat cost in {city}','{city} {cfg} flat','{city} {cfg} flats','{city} {cfg} flat price','{city} {cfg} price','{cfg} flat in {city} new construction','{cfg} new construction in {city}','{cfg} new project in {city}','{cfg} new projects in {city}','{cfg} under construction in {city}','{cfg} terrace flat in {city}','{cfg} luxury flats in {city}','new {cfg} flats in {city}','buy {cfg} flat in {city}','{cfg} property in {city}','{cfg} home in {city}']),
+genLocProp:J(['property in {city}','property at {city}','property {city}','{city} property','properties in {city}','properties {city}','{city} properties','new property in {city}','best property in {city}','property for sale in {city}','{city} property for sale','{city} new construction property','{city} real estate','real estate in {city}','real estate projects in {city}']),
+genLocPrice:J(['{city} property price','property price in {city}','property prices in {city}','property rate in {city}','property rates in {city}','{city} property rate','{city} property rates','{city} flat rate','{city} flat price','flat price in {city}','flat rates in {city}','{city} home price','new flat price in {city}','{city} new construction flat price','{city} apartment price']),
+genLocFlat:J(['flat in {city}','flat at {city}','flat {city}','{city} flat','flats in {city}','flats {city}','{city} flats','flat for sale in {city}','flats for sale in {city}','{city} flat for sale','{city} flats for sale','flats in {city} for sale','{city} flat sale','buy flat in {city}','buy flats in {city}','new flats in {city}','luxury flats in {city}','apartment in {city}','apartments in {city}','apartments {city}','{city} apartments','house in {city}','house for sale in {city}','{city} house for sale','home in {city}','homes in {city}','bhk {city}','bhk flats in {city}']),
+genLocLaunch:J(['new launch {city}','{city} new launch','new launch in {city}','new launch at {city}','new launch projects in {city}','new launch project in {city}','{city} new launch projects','{city} new launch project','new launch projects {city}','new launch flats in {city}','{city} new launch flats','new launch apartments in {city}','new launch property in {city}','{city} new launch property','new launch residential projects in {city}','new residential launch in {city}','latest new launch in {city}','upcoming new launch in {city}','new launch housing projects in {city}','best new launch projects in {city}','new launch flat price in {city}','pre launch {city}','{city} pre launch','pre launch projects in {city}','pre launch flats in {city}','{city} pre launch projects']),
+genLocProj:J(['project in {city}','projects in {city}','{city} projects','new project in {city}','new projects in {city}','{city} new project','{city} new projects','{city} property new projects','upcoming projects in {city}','{city} upcoming projects','residential projects in {city}','best residential projects in {city}','new residential projects in {city}','{city} new project residential','housing projects in {city}','{city} housing projects','housing {city}','building projects in {city}','{city} building projects','new home projects in {city}','{city} home project','new launch projects in {city}','{city} new launch']),
+genLocNew:J(['new construction in {city}','{city} new construction','{city} new construction projects','new construction flats in {city}','new construction projects in {city}','under construction projects in {city}','{city} under construction projects','under construction flats in {city}']),
+genCom:J(['for sale','for lease','price','rate','new launch','new project','projects','pre leased','under construction','buy {cfg}']),
+genComLoc:J(['commercial property in {city}','commercial projects in {city}','new commercial projects in {city}','commercial space for sale in {city}','office space for sale in {city}','shops for sale in {city}','commercial property for sale in {city}','pre leased property in {city}']),
+genPlot:J(['for sale','price','rate','new launch','new project','projects','layout','buy {cfg}']),
+genPlotLoc:J(['plots in {city}','plot for sale in {city}','plots for sale in {city}','na plots in {city}','land for sale in {city}','new plot projects in {city}','plotted development in {city}','residential plots in {city}'])},
 neg:J(['job','jobs','career','careers','vacancy','hiring','salary','internship','walk in','share price','stock','shares','ipo','dividend','rent','rental','lease','pg','hostel','free','news','wiki','wikipedia','logo','complaint','complaints','customer care','login','cement','steel','tiles','paint','interior','furniture','architect']),negMatch:'p',negCsv:1,
 m:{b:1,p:1,e:1},kase:'lower',sort:'none',dedupe:1,maxW:10,maxC:80,drop:1,excl:'',camp:'{brand} | Search',agpat:'{brand} | {ag}',url:'',cpc:'',status:'Enabled',tab:'groups',theme:'dark',conv:''};
-const LIBN={core:'Core property terms',cfg:'Configuration terms',short:'Short generic terms',action:'Action / conversion intent',research:'Research intent',typoT:'Misspelled terms',typoP:'Terms paired with misspelled brand',proj:'Project name terms'};
-const AGN={generic:'Developer + Generic',city:'Developer + City',cfgGen:'Developer + Config + Generic',cfgCity:'Developer + Config + City',short:'Short generic',action:'Action intent',research:'Research intent',typo:'Misspellings',project:'Project names'};
-const AGS=[['generic','Developer+Generic','core',0,'none',1],['city','Developer+City','core',0,'each',1],['cfgGen','Developer+{cfg}+Generic','cfg',1,'none',1],['cfgCity','Developer+{cfg}+City','cfg',1,'each',1],['short','Developer+SmallGeneric','short',0,'none',0],['action','Developer+Action Intent','action',0,'also',0],['research','Developer+Research Intent','research',0,'none',0]];
+const LIBN={core:['Core property terms (all types)',''],coreRes:['Core terms: residential','res'],coreCom:['Core terms: commercial','com'],corePlot:['Core terms: plots','plot'],
+cfg:['Configuration terms','res'],com:['Commercial unit terms','com'],plotT:['Plot type terms','plot'],rtmi:['RTMI / ready to move terms (used only when RTMI is ticked)',''],
+short:['Short generic terms',''],action:['Action / conversion intent',''],research:['Research intent',''],typoT:['Misspelled terms',''],typoP:['Terms paired with misspelled brand',''],proj:['Project name terms',''],
+genRes:['Generic campaign: config terms','res'],genResCity:['Generic campaign: config + city patterns','res'],genLocProp:['Generic campaign: location property terms','res'],genLocPrice:['Generic campaign: location price / rate terms','res'],genLocFlat:['Generic campaign: location flats / homes terms','res'],genLocLaunch:['Generic campaign: location new launch terms','res'],genLocProj:['Generic campaign: location project terms','res'],genLocNew:['Generic campaign: location new construction terms','res'],genCom:['Generic campaign: commercial unit terms','com'],genComLoc:['Generic campaign: commercial location terms','com'],genPlot:['Generic campaign: plot terms','plot'],genPlotLoc:['Generic campaign: plot location terms','plot']};
 const mg=(a,b)=>{for(const k in b)a[k]=b[k]&&typeof b[k]=='object'&&a[k]&&typeof a[k]=='object'?mg({...a[k]},b[k]):b[k];return a};
+// Older saves: reset core terms (now split by type), switch RTMI off, move "plot" out of configurations
+function migrate(o){if((o.ver||1)<2){delete o.libs;o.ver=2}if(o.ver<3){if(o.libs)delete o.libs.core;o.rtmi=0;if(o.cfgs)delete o.cfgs.plot;o.ver=3}if(o.ver<4){if(o.libs){delete o.libs.genRes;delete o.libs.genLoc}o.ver=4}if(o.ver<5){if(o.libs&&o.libs.genResCity){const have=o.libs.genResCity.split('\n').map(x=>x.trim()).filter(Boolean);o.libs.genResCity=[...new Set([...have,...['{cfg} new launch in {city}', 'new launch {cfg} in {city}', 'new launch {cfg} {city}', '{city} new launch {cfg}', 'new launch {cfg} flats in {city}', '{cfg} pre launch in {city}']])].join('\n')}o.ver=5}return o}
 let S=structuredClone(D);
-try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if((o.ver||1)<2){delete o.libs;o.ver=2}S=mg(structuredClone(D),o)}}catch(e){}
+try{const s=localStorage.getItem(KEY);if(s)S=mg(structuredClone(D),migrate(JSON.parse(s)))}catch(e){}
 const get=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o),set=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
 const lines=t=>(t||'').split(/\n|,/).map(x=>x.trim().toLowerCase().replace(/\s+/g,' ')).filter(Boolean);
 const uniq=a=>[...new Set(a)],cap=s=>s.replace(/\b[a-z]/g,m=>m.toUpperCase());
+const isRtmi=k=>RTMI_RX.test(k);
+const negList=()=>{let n=lines(S.neg);if(S.types.com&&S.comLease)n=n.filter(x=>!LEASE.includes(x));if(!S.rtmi&&S.rtmiNeg)n=n.concat(RTMI_NEG);return uniq(n)};
 function genTypos(w,n){if(w.length<4||/\s/.test(w))return[];const o=[w+w.slice(-1)],sw={a:'e',e:'a',o:'a',i:'e',u:'o'};
 for(let i=w.length-2;i>=1;i--)o.push(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2));
 for(let i=1;i<w.length;i++)if('aeiou'.includes(w[i]))o.push(w.slice(0,i)+w.slice(i+1));
@@ -143,12 +250,18 @@ return uniq(o).filter(x=>x!==w).slice(0,n)}
 const STRIP=/\s+(group|properties|property|realty|real estate|developers?|builders?|constructions?|infra|infrastructure|estates?|homes|housing|projects|ltd|limited|pvt|corporation|enterprises)$/;
 const clean=s=>{const w=s.toLowerCase().replace(/[!@%^()={};~`<>?\\|,*"\[\]+]/g,'').replace(/\s+/g,' ').trim().split(' ');return w.filter((x,i)=>x!==w[i-1]).join(' ')};
 const GW=new Set('group properties property realty real estate estates developer developers builder builders construction constructions infra infrastructure homes home housing projects project ltd limited pvt corporation enterprises flats apartments residential buy new launch pre upcoming site visit price bhk in for sale'.split(' '));
+const RT_LIBS=['core','cfg','com','proj','genRes','genLocFlat','genCom'];
+const units=(key,ns)=>Object.keys(S[key]).filter(k=>S[key][k]).map(l=>({alts:ns&&S.noSpace&&/\s/.test(l)?[l,l.replace(/\s+/g,'')]:[l],tag:ns?l.replace(/\s+/g,'').toUpperCase():cap(l).replace(/\b(Na|It|Rk)\b/g,x=>x.toUpperCase())}));
 function gen(){
-const L=k=>lines(S.libs[k]);let devs=lines(S.dev).filter(d=>!d.split(' ').every(w=>GW.has(w))),cores=devs.map(d=>{let c=d;while(STRIP.test(c))c=c.replace(STRIP,'');return c});
+const L=k=>{if(k.includes('+'))return uniq(k.split('+').flatMap(L));let a=lines(S.libs[k]);
+if(k=='core'){if(S.types.res)a=a.concat(lines(S.libs.coreRes));if(S.types.com)a=a.concat(lines(S.libs.coreCom));if(S.types.plot)a=a.concat(lines(S.libs.corePlot))}
+if(S.rtmi&&RT_LIBS.includes(k))a=a.concat(lines(S.libs.rtmi));return uniq(a)};
+let devs=lines(S.dev).filter(d=>!d.split(' ').every(w=>GW.has(w))),cores=devs.map(d=>{let c=d;while(STRIP.test(c))c=c.replace(STRIP,'');return c});
 if(S.autoCore)devs=uniq([...devs,...cores]);cores=uniq(cores);
 let typos=lines(S.typos);if(S.autoTypo)cores.forEach(c=>typos.push(...genTypos(c,+S.typoMax||3)));typos=uniq(typos).filter(t=>!devs.includes(t));
 const rq=[...cores,...typos];const cities=lines(S.cities),brand=cap(cores[0]||'developer');
-const cfgs=Object.keys(S.cfgs).filter(k=>S.cfgs[k]).map(l=>({alts:S.noSpace&&/\s/.test(l)?[l,l.replace(/\s+/g,'')]:[l],tag:l.replace(/\s+/g,'').toUpperCase()}));
+const UN={cfg:units('cfgs',1),com:units('coms'),plot:units('plots')};
+const on=t=>!t||S.types[t],bv=b=>b=='B'?S.bare:b;
 const cf=(s,c)=>S.cityStyle=='in'?[s+' in '+c]:S.cityStyle=='both'?[s+' '+c,s+' in '+c]:[s+' '+c];
 function build(ds,terms,cl,cm,bare){const out=[],T=bare?['',...terms]:terms;
 for(const d of ds)for(const c of cl)for(const t of T){const hd=t.includes('{dev}'),hc=t.includes('{cfg}');let s;
@@ -157,48 +270,58 @@ s=s.replace(/\{dev\}/g,d).replace(/\{cfg\}/g,c);
 if(s.includes('{city}')){cities.forEach(ci=>out.push(s.replace(/\{city\}/g,ci)));continue}
 if(cm!='each')out.push(s);if(cm!='none')cities.forEach(ci=>out.push(...cf(s,ci)))}
 return out}
-const raw=[],add=(n,k)=>raw.push({n,k});
-AGS.forEach(([id,n,lib,isC,cm,bare])=>{if(!S.ag[id])return;
-if(isC)cfgs.forEach(c=>add(n.replace('{cfg}',c.tag),build(devs,L(lib),c.alts,cm,bare&&S.bare)));
-else add(n,build(devs,L(lib),[''],cm,bare))});
-if(S.ag.typo)add('Misspellings',[...build(typos,L('typoP'),[''],'also',1),...build(devs,L('typoT'),[''],'also',0)]);
+const raw=[],add=(n,k,g)=>raw.push({n,k,g});
+const run=(list,ds,isGen)=>list.forEach(([id,,n,lib,u,cm,bare,t])=>{if(!S.ag[id]||!on(t)||!lib)return;
+if(u)UN[u].forEach(x=>add(n.replace('{u}',x.tag),build(ds,L(lib),x.alts,cm,bv(bare)),isGen));
+else add(n,build(ds,L(lib),[''],cm,bv(bare)),isGen)});
+run(AG,devs,0);
+if(S.ag.typo)add('Misspellings',[...build(typos,L('typoP'),[''],'also',1),...build(devs,L('typoT'),[''],'also',0)],0);
 if(S.ag.project){const k=[];S.projects.split('\n').map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(l=>{const[p,c]=l.split('|').map(x=>x.trim());
-devs.forEach(d=>L('proj').forEach(t=>{const b=d+' '+p;if(t.includes('{city}'))(c?[c]:cities).forEach(ci=>k.push(b+' '+t.replace('{city}',ci)));else k.push(b+' '+t)}))});add('Project names',k)}
-const seen=new Set(),ex=lines(S.excl);let dup=0,bad=0;
+devs.forEach(d=>L('proj').forEach(t=>{const b=d+' '+p;if(t.includes('{city}'))(c?[c]:cities).forEach(ci=>k.push(b+' '+t.replace('{city}',ci)));else k.push(b+' '+t)}))});add('Project names',k,0)}
+if(S.gen)run(GAG,[''],1);
+const seen=new Set(),ex=lines(S.excl);let dup=0,bad=0,rt=0;
 const groups=raw.map(g=>{const set=new Set(),keys=[];
 for(let k of g.k){k=clean(k);if(!k)continue;
-if((S.req&&!rq.some(d=>(' '+k+' ').includes(' '+d+' ')))||ex.some(x=>(' '+k+' ').includes(' '+x+' '))||(S.drop&&(k.split(' ').length>S.maxW||k.length>S.maxC))){bad++;continue}
+if(!S.rtmi&&isRtmi(k)){rt++;continue}
+if((S.req&&!g.g&&!rq.some(d=>(' '+k+' ').includes(' '+d+' ')))||ex.some(x=>(' '+k+' ').includes(' '+x+' '))||(S.drop&&(k.split(' ').length>S.maxW||k.length>S.maxC))){bad++;continue}
 if(set.has(k)||(S.dedupe&&seen.has(k))){dup++;continue}set.add(k);seen.add(k);keys.push(k)}
 if(S.sort=='az')keys.sort();if(S.sort=='len')keys.sort((a,b)=>a.length-b.length);
-return{name:S.agpat.replace('{brand}',brand).replace('{ag}',g.n),keys}}).filter(g=>g.keys.length);
-return{groups,brand,dup,bad,devs,typos}}
-const cs=k=>{const m=S.kase;return m=='upper'?k.toUpperCase():m=='title'?k.split(' ').map(w=>/^(bhk|rk|rera|emi)$/.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' '):m=='sent'?k.charAt(0).toUpperCase()+k.slice(1):k};
+const f=s=>s.replace('{brand}',brand).replace('{ag}',g.n);
+return{name:f(g.g?S.gagpat:S.agpat),camp:f(g.g?S.gcamp:S.camp),keys}}).filter(g=>g.keys.length);
+return{groups,brand,dup,bad,rt,devs,typos}}
+const cs=k=>{const m=S.kase;return m=='upper'?k.toUpperCase():m=='title'?k.split(' ').map(w=>/^(bhk|rk|rera|emi|rtmi|na|it)$/.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' '):m=='sent'?k.charAt(0).toUpperCase()+k.slice(1):k};
 const FM={b:k=>k,p:k=>`"${k}"`,e:k=>`[${k}]`},CT={b:'Broad',p:'Phrase',e:'Exact'},MT=['b','p','e'];
 const ml=(keys,mm=S.m)=>{const o=[];MT.forEach(m=>{if(mm[m])keys.forEach(k=>o.push(FM[m](cs(k))))});return o};
 const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
 function txt(t,R){
 if(t=='groups'||t=='flat')return R.groups.flatMap(g=>ml(g.keys)).join('\n');
 if(t=='grid'){const n=Math.max(0,...R.groups.map(g=>g.keys.length));return[R.groups.map(g=>g.name).join('\t'),...Array.from({length:n},(_,i)=>R.groups.map(g=>g.keys[i]?cs(g.keys[i]):'').join('\t'))].join('\n')}
-if(t=='csv'){const camp=S.camp.replace('{brand}',R.brand),r=[['Campaign','Ad Group','Keyword','Criterion Type','Max CPC','Final URL','Status']];
-R.groups.forEach(g=>g.keys.forEach(k=>MT.forEach(m=>{if(S.m[m])r.push([camp,g.name,cs(k),CT[m],S.cpc,S.url,S.status])})));
-if(S.negCsv)lines(S.neg).forEach(k=>r.push([camp,'',k,'Negative '+CT[S.negMatch],'','','Enabled']));
+if(t=='csv'){const r=[['Campaign','Ad Group','Keyword','Criterion Type','Max CPC','Final URL','Status']];
+R.groups.forEach(g=>g.keys.forEach(k=>MT.forEach(m=>{if(S.m[m])r.push([g.camp,g.name,cs(k),CT[m],S.cpc,S.url,S.status])})));
+if(S.negCsv){const camps=uniq(R.groups.map(g=>g.camp));(camps.length?camps:[S.camp.replace('{brand}',R.brand)]).forEach(c=>negList().forEach(k=>r.push([c,'',k,'Negative '+CT[S.negMatch],'','','Enabled'])))}
 return r.map(x=>x.map(q).join(',')).join('\n')}
-if(t=='negs')return lines(S.neg).map(FM[S.negMatch]).join('\n');
+if(t=='negs')return negList().map(FM[S.negMatch]).join('\n');
 if(t=='conv'){let k=uniq((S.conv||'').split('\n').map(x=>clean(x.replace(/^[\["]+|[\]"]+$/g,''))).filter(Boolean));
+if(!S.rtmi)k=k.filter(x=>!isRtmi(x));
 if(S.sort=='az')k.sort();if(S.sort=='len')k.sort((a,b)=>a.length-b.length);return ml(k).join('\n')}
 return''}
+function applyTypes(){document.querySelectorAll('[data-type]').forEach(e=>{const t=e.dataset.type;e.hidden=!!t&&!t.split(' ').some(x=>S.types[x])});
+$('#typeWarn').hidden=Object.values(S.types).some(Boolean);
+let i=0;document.querySelectorAll('#left>details').forEach(d=>{if(!d.hidden)d.querySelector('.n').textContent=(++i)+'. '})}
 let R;
-function render(){R=gen();const t=S.tab,n=R.groups.reduce((a,g)=>a+g.keys.length,0),mc=MT.filter(m=>S.m[m]).length;
-$('#stat').textContent=`${R.groups.length} ad groups · ${n} unique keywords · ${n*mc} rows with match types · ${R.dup} duplicates removed · ${R.bad} filtered/over-limit · ${R.devs.length} developer variants · ${R.typos.length} misspellings`;
+function render(){R=gen();const t=S.tab,n=R.groups.reduce((a,g)=>a+g.keys.length,0),mc=MT.filter(m=>S.m[m]).length,nc=uniq(R.groups.map(g=>g.camp)).length;
+$('#stat').textContent=`${nc} campaigns · ${R.groups.length} ad groups · ${n} unique keywords · ${n*mc} rows with match types · ${R.dup} duplicates removed · ${R.bad} filtered/over-limit · ${S.rtmi?'RTMI included':R.rt+' RTMI removed'} · ${R.devs.length} developer variants · ${R.typos.length} misspellings`;
 $('#devUse').textContent='In use: '+R.devs.join('  |  ');
+$('#rtmiNote').textContent=S.rtmi?'On: RTMI terms (see term libraries) are added to brand and generic ad groups.':'Off: every keyword containing rtmi, ready to move or ready to move in is removed from all campaigns.';
+document.querySelector('[data-k="rtmiNeg"]').disabled=!!S.rtmi;
 document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
 const o=$('#out');o.innerHTML='';$('#convBox').hidden=t!='conv';o.hidden=t=='conv';
 if(t=='conv'){$('#convOut').value=txt('conv',R);return}
 if(t=='groups'){R.groups.forEach(g=>{const c=document.createElement('div');c.className='card';const l=ml(g.keys);
 c.innerHTML='<div class="ch"><b></b><small></small><button class="g">Copy</button></div><textarea readonly rows="7" class="mono"></textarea>';
-c.querySelector('b').textContent=g.name;c.querySelector('small').textContent=g.keys.length+' keywords';c.querySelector('textarea').value=l.join('\n');
+c.querySelector('b').textContent=g.name;c.querySelector('small').textContent=g.keys.length+' keywords · '+g.camp;c.querySelector('textarea').value=l.join('\n');
 c.querySelector('button').onclick=()=>copy(l.join('\n'));o.appendChild(c)});
-if(!R.groups.length)o.textContent='Nothing to build yet. Add a developer name and tick at least one ad group.';return}
+if(!R.groups.length)o.textContent='Nothing to build yet. Pick a property type, add a developer name and tick at least one ad group.';return}
 const a=document.createElement('textarea');a.id='flat';a.readOnly=true;a.className='mono';a.value=txt(t,R);o.appendChild(a)}
 async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copied')}
 function toast(m){const e=$('#toast');e.textContent=m;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1300)}
@@ -206,16 +329,17 @@ function dl(name,text,type){const a=document.createElement('a');a.href=URL.creat
 let st;function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('#saved').textContent='Saved '+new Date().toLocaleTimeString()}catch(e){$('#saved').textContent='Browser storage blocked: use Backup'}},250)}
 function chips(){const cl=lines(S.cities);const c=$('#cityChips');c.innerHTML='';
 PRE.forEach(p=>{const b=document.createElement('button');b.className='chip'+(cl.includes(p)?' on':'');b.textContent=p;b.onclick=()=>{const a=lines(S.cities),i=a.indexOf(p);i<0?a.push(p):a.splice(i,1);S.cities=a.join('\n');bind();upd()};c.appendChild(b)});
-const f=$('#cfgChips');f.innerHTML='';Object.keys(S.cfgs).forEach(k=>{const b=document.createElement('button');b.className='chip'+(S.cfgs[k]?' on':'');b.textContent=k+(DEFCFG.includes(k)?'':'  ×');
-b.onclick=ev=>{if(!DEFCFG.includes(k)&&ev.offsetX>b.offsetWidth-22)delete S.cfgs[k];else S.cfgs[k]=S.cfgs[k]?0:1;upd()};f.appendChild(b)})}
-function upd(){chips();render();save()}
+for(const key in UNITDEF){const f=$('#'+key+'Chips'),DEF=UNITDEF[key];f.innerHTML='';Object.keys(S[key]).forEach(k=>{const b=document.createElement('button');b.className='chip'+(S[key][k]?' on':'');b.textContent=k+(DEF.includes(k)?'':'  ×');
+b.onclick=ev=>{if(!DEF.includes(k)&&ev.offsetX>b.offsetWidth-22)delete S[key][k];else S[key][k]=S[key][k]?0:1;upd()};f.appendChild(b)})}}
+function upd(){chips();applyTypes();render();save()}
 function bind(){document.querySelectorAll('[data-k]').forEach(e=>{const v=get(S,e.dataset.k);e.type=='checkbox'?e.checked=!!v:e.value=v??''});document.body.classList.toggle('light',S.theme=='light')}
-function build(){const a=$('#agBox'),l=$('#libBox');a.innerHTML='';Object.keys(AGN).forEach(k=>{a.insertAdjacentHTML('beforeend',`<label class="c"><input type="checkbox" data-k="ag.${k}"> ${AGN[k]}</label><br>`)});
-Object.keys(LIBN).forEach(k=>l.insertAdjacentHTML('beforeend',`<label class="f">${LIBN[k]}</label><textarea data-k="libs.${k}" rows="4" class="mono"></textarea>`))}
+function buildUI(){const row=([id,label,,,,,,t])=>`<div${t?` data-type="${t}"`:''}><label class="c"><input type="checkbox" data-k="ag.${id}"> ${label}</label></div>`;
+$('#agBox').innerHTML=AG.map(row).join('');$('#gagBox').innerHTML=GAG.map(row).join('');
+const l=$('#libBox');Object.keys(LIBN).forEach(k=>{const[n,t]=LIBN[k];l.insertAdjacentHTML('beforeend',`<div${t?` data-type="${t}"`:''}><label class="f">${n}</label><textarea data-k="libs.${k}" rows="4" class="mono"></textarea></div>`)})}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;set(S,k,t.type=='checkbox'?+t.checked:t.type=='number'?+t.value:t.value);upd()});
 $('#tabs').onclick=e=>{if(e.target.dataset.t){S.tab=e.target.dataset.t;upd()}};
-$('#cfgAdd').onclick=()=>{const v=$('#cfgNew').value.trim().toLowerCase();if(v){S.cfgs[v]=1;$('#cfgNew').value='';upd()}};
-$('#cfgNew').onkeydown=e=>{if(e.key=='Enter')$('#cfgAdd').click()};
+document.querySelectorAll('[data-add]').forEach(b=>{const key=b.dataset.add,inp=$('#'+key+'New');
+b.onclick=()=>{const v=inp.value.trim().toLowerCase().replace(/\s+/g,' ');if(v){S[key][v]=1;inp.value='';upd()}};inp.onkeydown=e=>{if(e.key=='Enter')b.click()}});
 const curTxt=()=>txt(S.tab=='groups'?'flat':S.tab,R);
 $('#bCopy').onclick=()=>copy(curTxt());
 $('#bDl').onclick=()=>{const t=S.tab,n='keywords_'+R.brand.toLowerCase().replace(/\s+/g,'_');t=='csv'?dl(n+'_ads_editor.csv',curTxt(),'text/csv'):t=='grid'?dl(n+'_grid.tsv',curTxt(),'text/tab-separated-values'):dl(n+'.txt',curTxt(),'text/plain')};
@@ -223,8 +347,8 @@ $('#bTheme').onclick=()=>{S.theme=S.theme=='light'?'dark':'light';bind();save()}
 $('#bReset').onclick=()=>{if(confirm('Reset everything (inputs, libraries, settings) to defaults? This cannot be undone.')){try{localStorage.removeItem(KEY)}catch(e){}S=structuredClone(D);bind();upd();toast('Reset done')}};
 $('#bExp').onclick=()=>dl('keyword-maker-backup.json',JSON.stringify(S,null,1),'application/json');
 $('#bImp').onclick=()=>$('#fImp').click();
-$('#fImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=mg(structuredClone(D),JSON.parse(r.result));bind();upd();toast('Restored')}catch(x){alert('Invalid backup file')}};r.readAsText(f);e.target.value=''};
+$('#fImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=mg(structuredClone(D),migrate(JSON.parse(r.result)));bind();upd();toast('Restored')}catch(x){alert('Invalid backup file')}};r.readAsText(f);e.target.value=''};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()=='c'){e.preventDefault();copy(curTxt())}});
 window.addEventListener('beforeunload',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
-build();bind();upd();
+buildUI();bind();upd();
 </script></body></html>
